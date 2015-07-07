@@ -1,43 +1,21 @@
-Feature Request: A function to enumerate fasls.
+Feature Request: 
+Enumerate fasls for building a binary on Allegro CL.
 
 =====
 
-Hi.
+Hello.
+I use slime on Allegro CL.
 
-I am using slime on Allegro CL.
+I have recently tried to make a standalone binary includes
+swank-server fasls.  Because Allegro's EXCL:GENERATE-APPLICATION
+requires paths of fasls and they must be arranged by their
+dependencies, I needed to enumarate them using internal functions of
+slime-loader.
 
-I have recently tried to make a standalone binary includes swank-server fasls.
+So, I want a good way to enumerate fasls of swank in the correct order.
 
-Because Allegro's EXCL:GENERATE-APPLICATION requires paths of fasls
-arranged by their dependencies,
-I needed to enumarate them using internal symbols of slime-loader.
-
-So, I want a good way to enumerate fasls of swank.
-
-
-This pull-request addes a function to do so, named list-fasls.
-
-Using this function, I succesfully created a swank-server binary.
-
-
-```
-(in-package :cl-user)
-
-(excl:generate-application
-"test-swank-server"
-"./acl-swank-server/"
-(swank-loader::list-fasls)
-:include-compiler nil
-:restart-init-function 'swank:create-server
-;; :read-init-files nil
-;; :print-startup-message nil
-;; :ignore-command-line-arguments t
-;; :suppress-allegro-cl-banner t
-;; :include-locales nil
-:allow-existing-directory t)
-```
-
-# making log
+This pull-request addes a function to do it, named *list-fasls*.
+Using this, I successfully created a swank-server binary like below:
 
 ```
 ; SLIME 2015-06-27
@@ -47,7 +25,7 @@ CL-USER> (current-directory)
 CL-USER> (excl:generate-application
 	  "test-swank-server"
 	  "./acl-swank-server/"
-	  (swank-loader::list-fasls)
+	  (swank-loader:list-fasls)
 	  :include-compiler nil
 	  :restart-init-function 'swank:create-server)
 
@@ -69,7 +47,7 @@ T
 CL-USER> (exit)
 ```
 
-# invocation log
+And, it runs well:
 
 ```
 pharos:tmp$ pwd
@@ -81,7 +59,7 @@ International Allegro CL Enterprise Edition
 Copyright (C) 1985-2012, Franz Inc., Oakland, CA, USA.  All Rights Reserved.
 
 This standard runtime copy of Allegro CL was built by:
-   ***********************************************  ;; Sorry, Licence information is hidden..
+   ***********************************************  ;; (Sorry, Licence information is hidden..)
 
 ;   Loading /home/yokotay-local/quicklisp/setup.lisp
 ;   Autoloading for EXCL::COMPLEX-LOOP-EXPANDER:
@@ -97,6 +75,9 @@ CL-USER(1): (swank/backend:all-threads)
  #<MULTIPROCESSING:PROCESS Swank Sentinel(4) receive-if @
    #x1000114a562>
  #<MULTIPROCESSING:PROCESS Initial Lisp Listener(2) @ #x10000df2bf2>)
+
+;; At here, I tried 'M-x slime-connect' from emacs.
+
 CL-USER(2): (swank/backend:all-threads)
 (#<MULTIPROCESSING:PROCESS repl-thread(11) receive-if @ #x10001252402>
  #<MULTIPROCESSING:PROCESS auto-flush-thread(10) Sleeping @
@@ -110,6 +91,9 @@ CL-USER(2): (swank/backend:all-threads)
  #<MULTIPROCESSING:PROCESS Swank Sentinel(4) receive-if @
    #x10001124ad2>
  #<MULTIPROCESSING:PROCESS Initial Lisp Listener(2) @ #x10000df2bf2>)
+ 
+;; At here, I did 'M-x slime-disconnect'.
+
 CL-USER(3):  .. ..
 ;; swank:close-connection: #<END-OF-FILE @ #x10001295422>
 
@@ -121,15 +105,4 @@ CL-USER(4):
 
 ```
 
-emacs repl
-
-
-```
-;; M-x slime-connect
-
-CL-USER> (current-directory)
-#P"/tmp/acl-swank-server/"
-CL-USER> 
-
-;; M-x slime-disconnect
-```
+Thank you for your attention.
